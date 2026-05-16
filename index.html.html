@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VURA TOKEN</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:       #f5c842;
+  --gold-light: #ffe180;
+  --gold-dark:  #b8860b;
+  --gold-rim:   #d4a017;
+  --green:      #4ade80;
+  --green-glow: #22c55e;
+  --green-dark: #166534;
+  --green-mid:  #86efac;
+  --bg:         #030803;
+  --bg2:        #060e06;
+  --surface:    rgba(74,222,128,0.03);
+  --surface2:   rgba(74,222,128,0.05);
+  --border:     rgba(74,222,128,0.18);
+  --border-g:   rgba(74,222,128,0.13);
+  --text:       #dcfce7;
+  --muted:      #3d5c48;
+  --red:        #f87171;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;position:relative;}
+
+/* BG */
+.bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(74,222,128,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(74,222,128,0.03) 1px,transparent 1px);background-size:36px 36px;}
+.bg-radial{position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 25%,rgba(34,197,94,0.07) 0%,transparent 70%);}
+.bg-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.03) 3px,rgba(0,0,0,0.03) 4px);}
+
+/* APP SHELL */
+.app{position:relative;z-index:1;max-width:430px;margin:0 auto;height:100vh;display:flex;flex-direction:column;}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);background:rgba(8,13,8,0.9);backdrop-filter:blur(16px);flex-shrink:0;}
+.logo-row{display:flex;align-items:center;gap:9px;}
+.logo-circle{width:34px;height:34px;border-radius:50%;border:2px solid rgba(74,222,128,0.35);overflow:hidden;box-shadow:0 0 10px rgba(74,222,128,0.2);}
+.logo-circle img{width:100%;height:100%;object-fit:cover;}
+.logo-name{font-family:'Orbitron',monospace;font-size:13px;font-weight:900;letter-spacing:3px;background:linear-gradient(135deg,var(--green-mid),var(--green),var(--green-dark));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.net-badge{display:flex;align-items:center;gap:5px;background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.25);border-radius:20px;padding:5px 11px;font-size:10px;font-weight:600;letter-spacing:1px;color:var(--green);}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 1.8s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* SCREEN CONTAINER */
+.screens{flex:1;overflow:hidden;position:relative;}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-bottom:90px;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity 0.25s ease,transform 0.25s ease;}
+.screen.active{opacity:1;pointer-events:all;transform:translateY(0);}
+/* hide scrollbar */
+.screen::-webkit-scrollbar{display:none;}
+
+/* === MINE SCREEN === */
+.balance-wrap{text-align:center;padding:20px 24px 12px;}
+.bal-eyebrow{font-size:9px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin-bottom:5px;}
+.bal-num{font-family:'Orbitron',monospace;font-size:40px;font-weight:900;line-height:1;background:linear-gradient(160deg,var(--green-mid) 0%,var(--green) 50%,var(--green-dark) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 18px rgba(74,222,128,0.3));}
+.bal-sub{margin-top:5px;font-size:12px;color:var(--muted);letter-spacing:1px;}
+.bal-sub strong{color:var(--green);}
+
+/* Rate boost banner */
+.boost-banner{margin:0 20px 10px;padding:8px 14px;background:linear-gradient(135deg,rgba(20,83,45,0.3),rgba(74,222,128,0.06));border:1px solid rgba(74,222,128,0.35);border-radius:10px;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--green-mid);font-weight:600;letter-spacing:0.5px;}
+.boost-banner.hidden{display:none;}
+.boost-icon{font-size:16px;}
+
+/* Coin */
+.coin-stage{display:flex;justify-content:center;padding:4px 0 14px;position:relative;}
+.coin-outer{position:relative;width:200px;height:200px;cursor:pointer;user-select:none;}
+.orbit{position:absolute;border-radius:50%;border:1px solid rgba(245,200,66,0.1);top:50%;left:50%;transform:translate(-50%,-50%);animation:spin 14s linear infinite;}
+.orbit-2{width:260px;height:260px;border-color:rgba(74,222,128,0.07);animation-duration:20s;animation-direction:reverse;}
+.orbit-1{width:230px;height:230px;}
+.orbit-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--green-mid);top:-2.5px;left:50%;margin-left:-2.5px;box-shadow:0 0 6px var(--green-mid);}
+.orbit-2 .orbit-dot{background:var(--green);box-shadow:0 0 6px var(--green);}
+@keyframes spin{from{transform:translate(-50%,-50%) rotate(0deg);}to{transform:translate(-50%,-50%) rotate(360deg);}}
+/* === GOLDEN COIN SVG === */
+.coin-stage{display:flex;justify-content:center;padding:4px 0 14px;position:relative;}
+.coin-outer{position:relative;width:210px;height:210px;cursor:pointer;user-select:none;}
+.orbit{position:absolute;border-radius:50%;border:1px solid rgba(245,200,66,0.1);top:50%;left:50%;transform:translate(-50%,-50%);animation:spin 14s linear infinite;}
+.orbit-2{width:268px;height:268px;border-color:rgba(74,222,128,0.07);animation-duration:20s;animation-direction:reverse;}
+.orbit-1{width:240px;height:240px;}
+.orbit-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--green-mid);top:-2.5px;left:50%;margin-left:-2.5px;box-shadow:0 0 6px var(--green-mid);}
+.orbit-2 .orbit-dot{background:var(--green);box-shadow:0 0 6px var(--green);}
+@keyframes spin{from{transform:translate(-50%,-50%) rotate(0deg);}to{transform:translate(-50%,-50%) rotate(360deg);}}
+
+/* The SVG coin itself */
+.coin{
+  position:absolute;inset:0;width:100%;height:100%;
+  border-radius:50%;
+  filter: drop-shadow(0 6px 22px rgba(0,0,0,0.75))
+          drop-shadow(0 0 36px rgba(245,200,66,0.18));
+  transition:transform 0.12s ease, filter 0.2s;
+  overflow:visible;
+}
+.coin.mining{
+  animation:mine-pulse-svg 2s ease-in-out infinite;
+}
+@keyframes mine-pulse-svg{
+  0%,100%{ filter:drop-shadow(0 6px 22px rgba(0,0,0,0.75)) drop-shadow(0 0 36px rgba(245,200,66,0.18)); }
+  50%    { filter:drop-shadow(0 6px 28px rgba(0,0,0,0.75)) drop-shadow(0 0 55px rgba(245,200,66,0.55)) drop-shadow(0 0 80px rgba(74,222,128,0.25)); }
+}
+.coin-outer:active .coin{transform:scale(0.94);}
+/* Legacy classes kept to avoid JS errors */
+.coin-notches{display:none;}
+.coin-face{display:none;}
+
+/* Rate badge */
+.rate-badge{margin:0 20px 14px;display:flex;align-items:center;justify-content:center;gap:12px;background:rgba(74,222,128,0.04);border:1px solid rgba(74,222,128,0.18);border-radius:12px;padding:10px 16px;}
+.rate-item{text-align:center;}
+.rate-val{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--green);display:block;}
+.rate-lbl{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+.rate-div{width:1px;height:28px;background:rgba(74,222,128,0.18);}
+
+/* Session card */
+.session-card{margin:0 20px 14px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;}
+.sess-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.sess-lbl{font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;}
+.s-pill{font-size:9px;font-weight:700;letter-spacing:1.5px;padding:4px 11px;border-radius:20px;text-transform:uppercase;}
+.s-pill.idle{background:rgba(90,107,90,0.2);border:1px solid rgba(90,107,90,0.3);color:var(--muted);}
+.s-pill.active{background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.4);color:var(--green);animation:blink 1.6s ease-in-out infinite;}
+.s-pill.done{background:rgba(74,222,128,0.10);border:1px solid rgba(74,222,128,0.45);color:var(--green-mid);}
+.timer-disp{font-family:'Orbitron',monospace;font-size:32px;font-weight:900;letter-spacing:4px;text-align:center;margin-bottom:14px;transition:color 0.4s;}
+.timer-disp.idle{color:var(--muted);}
+.timer-disp.active{color:var(--green);text-shadow:0 0 18px rgba(74,222,128,0.4);}
+.timer-disp.done{color:var(--green-mid);text-shadow:0 0 18px rgba(134,239,172,0.5);}
+.prog-track{height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;margin-bottom:9px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--green-dark),var(--green),var(--green-mid));border-radius:3px;transition:width 1s linear;min-width:0;}
+.prog-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);}
+.prog-meta .earn{color:var(--green);font-weight:700;font-family:'Orbitron',monospace;font-size:10px;}
+
+/* Action btn */
+.act-wrap{padding:0 20px 14px;}
+.act-btn{width:100%;padding:15px;border:none;border-radius:13px;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:3px;cursor:pointer;text-transform:uppercase;position:relative;overflow:hidden;transition:all 0.2s;}
+.act-btn.start{background:linear-gradient(135deg,#166534,#22c55e,#4ade80);color:#050a05;box-shadow:0 4px 18px rgba(34,197,94,0.35);}
+.act-btn.start:hover{transform:translateY(-2px);box-shadow:0 6px 26px rgba(34,197,94,0.5);}
+.act-btn.stop{background:rgba(239,68,68,0.08);color:#f87171;border:1px solid rgba(239,68,68,0.35);}
+.act-btn.claim{background:linear-gradient(135deg,#052e16,#14532d,#166534,#22c55e,#4ade80);color:#f0fdf4;box-shadow:0 4px 20px rgba(74,222,128,0.4);animation:claim-glow 1.2s ease-in-out infinite;}
+@keyframes claim-glow{0%,100%{box-shadow:0 4px 20px rgba(245,200,66,0.4);}50%{box-shadow:0 4px 36px rgba(245,200,66,0.7),0 0 50px rgba(74,222,128,0.18);}}
+
+/* Stats mini */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 20px 14px;}
+.stat-box{background:var(--surface);border:1px solid var(--border-g);border-radius:12px;padding:12px 6px;text-align:center;}
+.stat-n{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--green);display:block;margin-bottom:3px;}
+.stat-l{font-size:8px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+
+/* Profile incomplete nudge */
+.profile-nudge{margin:0 20px 14px;padding:12px 14px;background:rgba(74,222,128,0.04);border:1px solid rgba(74,222,128,0.2);border-radius:12px;display:flex;align-items:center;gap:10px;cursor:pointer;}
+.nudge-icon{font-size:20px;}
+.nudge-text{flex:1;}
+.nudge-title{font-size:12px;font-weight:700;color:var(--green);margin-bottom:2px;}
+.nudge-sub{font-size:10px;color:var(--muted);}
+.nudge-arrow{color:var(--green);font-size:16px;}
+.profile-nudge.hidden{display:none;}
+
+/* === PROFILE SCREEN === */
+.screen-pad{padding:20px;}
+.screen-title{font-family:'Orbitron',monospace;font-size:14px;font-weight:700;letter-spacing:2px;color:var(--green);margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.screen-title span{font-size:18px;}
+
+/* Avatar */
+.avatar-section{display:flex;flex-direction:column;align-items:center;margin-bottom:24px;}
+.avatar-ring{width:90px;height:90px;border-radius:50%;border:3px solid rgba(74,222,128,0.4);padding:3px;position:relative;cursor:pointer;}
+.avatar-inner{width:100%;height:100%;border-radius:50%;background:radial-gradient(135deg,#1a2e1a,#0d1f0d);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.avatar-inner img{width:100%;height:100%;object-fit:cover;}
+.avatar-edit{position:absolute;bottom:2px;right:2px;width:24px;height:24px;background:var(--green-dark);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;border:2px solid var(--bg);}
+.avatar-name{margin-top:10px;font-family:'Orbitron',monospace;font-size:15px;font-weight:700;color:var(--text);}
+.avatar-id{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:1px;}
+
+/* Profile complete bar */
+.complete-bar{margin-bottom:20px;}
+.complete-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.complete-lbl{font-size:11px;color:var(--muted);letter-spacing:1px;}
+.complete-pct{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--green);}
+.complete-track{height:5px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;}
+.complete-fill{height:100%;background:linear-gradient(90deg,var(--green-dark),var(--green),var(--green-mid));border-radius:3px;transition:width 0.5s ease;}
+
+/* Form fields */
+.form-section{margin-bottom:20px;}
+.form-sec-title{font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.05);}
+.field{margin-bottom:12px;}
+.field-label{font-size:10px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+.field-label .req{color:var(--green);font-size:8px;}
+.field-label .chk{color:var(--green);font-size:12px;margin-left:auto;}
+.field-input{width:100%;background:var(--surface2);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:11px 14px;font-family:'Exo 2',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color 0.2s;}
+.field-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(74,222,128,0.08);}
+.field-input.filled{border-color:rgba(74,222,128,0.3);}
+.field-input::placeholder{color:var(--muted);}
+select.field-input option{background:#0c130c;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* Save btn */
+.save-btn{width:100%;padding:14px;border:none;border-radius:12px;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:2px;cursor:pointer;background:linear-gradient(135deg,#052e16,#14532d,#166534,#22c55e);color:#f0fdf4;box-shadow:0 4px 16px rgba(74,222,128,0.25);transition:all 0.2s;margin-top:4px;}
+.save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(74,222,128,0.4);}
+
+/* === REFERRAL SCREEN === */
+.ref-hero{margin:0 0 20px;background:linear-gradient(135deg,rgba(5,46,22,0.55),rgba(22,101,52,0.25));border:1px solid rgba(74,222,128,0.2);border-radius:16px;padding:20px;text-align:center;}
+.ref-hero-title{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;}
+.ref-hero-num{font-family:'Orbitron',monospace;font-size:48px;font-weight:900;color:var(--green);filter:drop-shadow(0 0 16px rgba(74,222,128,0.4));line-height:1;}
+.ref-hero-lbl{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* Progress to boost */
+.boost-progress{margin-bottom:18px;background:var(--surface);border:1px solid var(--border-g);border-radius:14px;padding:16px;}
+.bp-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.bp-title{font-size:12px;font-weight:600;color:var(--green-mid);}
+.bp-count{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--green);}
+.bp-sub{font-size:10px;color:var(--muted);margin-bottom:10px;}
+.bp-track{height:8px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden;margin-bottom:6px;}
+.bp-fill{height:100%;background:linear-gradient(90deg,var(--green-dark),var(--green),var(--green-mid));border-radius:4px;transition:width 0.5s ease;}
+.bp-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);}
+.bp-meta .target{color:var(--green);font-weight:600;}
+.boost-active{background:linear-gradient(135deg,rgba(5,46,22,0.5),rgba(74,222,128,0.07));border-color:rgba(74,222,128,0.4);}
+.boost-active .bp-title{color:var(--green);}
+
+/* Referral code card */
+.ref-code-card{margin-bottom:18px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;}
+.rc-label{font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
+.rc-code-row{display:flex;align-items:center;gap:10px;}
+.rc-code{flex:1;background:rgba(74,222,128,0.04);border:1px solid rgba(74,222,128,0.2);border-radius:10px;padding:12px 14px;font-family:'Orbitron',monospace;font-size:16px;font-weight:700;letter-spacing:4px;color:var(--green);text-align:center;}
+.rc-copy{padding:12px 16px;background:linear-gradient(135deg,#14532d,#22c55e);border:none;border-radius:10px;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:1px;color:#f0fdf4;cursor:pointer;white-space:nowrap;transition:all 0.2s;}
+.rc-copy:hover{background:linear-gradient(135deg,#166534,#4ade80);}
+.rc-share-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.share-btn{padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:11px;font-weight:600;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.2s;}
+.share-btn:hover{border-color:var(--green);color:var(--green);}
+
+/* Referral list */
+.ref-list-title{font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:12px;}
+.ref-list{display:flex;flex-direction:column;gap:8px;}
+.ref-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid rgba(255,255,255,0.05);border-radius:12px;padding:12px 14px;}
+.ref-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--green-dark),var(--green));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--bg);flex-shrink:0;font-family:'Orbitron',monospace;}
+.ref-info{flex:1;}
+.ref-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.ref-date{font-size:10px;color:var(--muted);}
+.ref-earn{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:var(--green);}
+.ref-empty{text-align:center;padding:30px 20px;color:var(--muted);font-size:13px;}
+.ref-empty .emoji{font-size:36px;display:block;margin-bottom:10px;}
+
+/* How it works */
+.how-card{margin-bottom:18px;background:var(--surface);border:1px solid var(--border-g);border-radius:14px;padding:16px;}
+.how-title{font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:14px;}
+.how-step{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;}
+.how-step:last-child{margin-bottom:0;}
+.how-num{width:26px;height:26px;border-radius:50%;background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.3);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:var(--green);flex-shrink:0;}
+.how-text{flex:1;}
+.how-head{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.how-sub{font-size:11px;color:var(--muted);line-height:1.5;}
+
+/* === BOTTOM NAV === */
+.nav{position:sticky;bottom:0;flex-shrink:0;background:rgba(8,13,8,0.97);border-top:1px solid var(--border-g);backdrop-filter:blur(20px);display:flex;z-index:100;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;cursor:pointer;color:var(--muted);font-size:8px;letter-spacing:1px;text-transform:uppercase;font-weight:600;transition:color 0.2s;position:relative;}
+.nav-item.active{color:var(--green);}
+.nav-icon{font-size:18px;line-height:1;}
+.nav-badge{position:absolute;top:6px;right:calc(50% - 16px);background:var(--red);border-radius:10px;padding:1px 5px;font-size:8px;font-weight:700;color:white;min-width:14px;text-align:center;}
+
+/* TOAST */
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-10px);background:rgba(8,13,8,0.97);border:1px solid var(--green);border-radius:30px;padding:8px 20px;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;color:var(--green);opacity:0;transition:all 0.3s;pointer-events:none;z-index:500;white-space:nowrap;box-shadow:0 0 18px rgba(74,222,128,0.28);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.green-toast{border-color:var(--green);color:var(--green);box-shadow:0 0 18px rgba(74,222,128,0.28);}
+
+/* PARTICLE */
+.particle{position:fixed;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;pointer-events:none;z-index:600;animation:ptcl 1.1s ease-out forwards;white-space:nowrap;}
+.particle.gold{color:var(--green-mid);text-shadow:0 0 8px var(--green-mid);}
+.particle.green{color:var(--green);text-shadow:0 0 8px var(--green);}
+@keyframes ptcl{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-80px) scale(0.7);}}
+
+/* Modal overlay */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);z-index:400;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{width:100%;max-width:430px;background:#0c130c;border:1px solid var(--border-g);border-radius:24px 24px 0 0;padding:24px 24px 40px;transform:translateY(100%);transition:transform 0.35s cubic-bezier(0.32,0.72,0,1);}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-handle{width:36px;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;margin:0 auto 20px;}
+.modal-title{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;letter-spacing:2px;color:var(--green);margin-bottom:16px;text-align:center;}
+.modal-body{font-size:13px;color:var(--muted);text-align:center;line-height:1.7;margin-bottom:20px;}
+.modal-body strong{color:var(--text);}
+.modal-btn{width:100%;padding:14px;border:none;border-radius:12px;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:2px;cursor:pointer;background:linear-gradient(135deg,#166534,#22c55e,#4ade80);color:#050a05;margin-bottom:10px;}
+.modal-close{width:100%;padding:11px;border:1px solid rgba(255,255,255,0.1);border-radius:12px;background:transparent;font-size:12px;color:var(--muted);cursor:pointer;}
+
+@keyframes fade-up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.anim{animation:fade-up 0.35s ease both;}
+</style>
+</head>
+<body>
+<div class="bg-layer"><div class="bg-grid"></div><div class="bg-radial"></div><div class="bg-scan"></div></div>
+<div class="toast" id="toast"></div>
+
+<div class="app">
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo-row">
+      <div class="logo-circle"><img src="/mnt/user-data/uploads/Vura_Stream_Transparent__bAckground_1.png" alt="VT"></div>
+      <span class="logo-name">VURA TOKEN</span>
+    </div>
+    <div class="net-badge"><div class="dot"></div>MAINNET</div>
+  </header>
+
+  <!-- SCREENS -->
+  <div class="screens">
+
+    <!-- ===== MINE SCREEN ===== -->
+    <div class="screen active" id="screen-mine">
+      <div class="balance-wrap anim">
+        <div class="bal-eyebrow">Total Balance</div>
+        <div class="bal-num" id="bal-num">0.0000</div>
+        <div class="bal-sub">≈ <strong id="usd-val">$0.0000</strong> USD</div>
+      </div>
+
+      <div class="boost-banner hidden" id="boost-banner">
+        <span class="boost-icon">⚡</span>
+        <span>5% BOOST ACTIVE — Elite Miner Reward!</span>
+      </div>
+
+      <div class="coin-stage anim">
+        <div class="coin-outer" id="coin-outer" onclick="handleCoinTap(event)">
+          <div class="orbit orbit-1"><div class="orbit-dot"></div></div>
+          <div class="orbit orbit-2"><div class="orbit-dot"></div></div>
+
+          <!-- SVG COIN — exact replica of Vura Token logo -->
+          <svg class="coin" id="coin" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Gold rim gradient - multi-stop for 3D metallic effect -->
+              <radialGradient id="goldRim" cx="38%" cy="32%" r="65%">
+                <stop offset="0%"   stop-color="#fff8c0"/>
+                <stop offset="12%"  stop-color="#f5c842"/>
+                <stop offset="28%"  stop-color="#d4a017"/>
+                <stop offset="50%"  stop-color="#8b6310"/>
+                <stop offset="70%"  stop-color="#5c3f08"/>
+                <stop offset="85%"  stop-color="#8b6310"/>
+                <stop offset="95%"  stop-color="#d4a017"/>
+                <stop offset="100%" stop-color="#f5c842"/>
+              </radialGradient>
+
+              <!-- Dark face gradient -->
+              <radialGradient id="darkFace" cx="42%" cy="36%" r="62%">
+                <stop offset="0%"  stop-color="#1c3020"/>
+                <stop offset="40%" stop-color="#0f1f10"/>
+                <stop offset="100%" stop-color="#070c07"/>
+              </radialGradient>
+
+              <!-- Green gradient for logo elements -->
+              <linearGradient id="greenGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%"   stop-color="#2d8a40"/>
+                <stop offset="35%"  stop-color="#4ade80"/>
+                <stop offset="65%"  stop-color="#86efac"/>
+                <stop offset="100%" stop-color="#4ade80"/>
+              </linearGradient>
+
+              <!-- Green gradient for text -->
+              <linearGradient id="greenText" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%"   stop-color="#86efac"/>
+                <stop offset="50%"  stop-color="#4ade80"/>
+                <stop offset="100%" stop-color="#22c55e"/>
+              </linearGradient>
+
+              <!-- Shine gradient overlay -->
+              <linearGradient id="shineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%"   stop-color="rgba(255,255,220,0.22)"/>
+                <stop offset="40%"  stop-color="rgba(255,255,220,0.06)"/>
+                <stop offset="100%" stop-color="rgba(255,255,220,0)"/>
+              </linearGradient>
+
+              <!-- Glow filter for green elements -->
+              <filter id="greenGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+
+              <!-- Drop shadow for coin -->
+              <filter id="coinShadow" x="-15%" y="-15%" width="130%" height="140%">
+                <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="rgba(0,0,0,0.7)"/>
+              </filter>
+
+              <!-- Clip to circle -->
+              <clipPath id="circleClip">
+                <circle cx="100" cy="100" r="98"/>
+              </clipPath>
+              <clipPath id="faceClip">
+                <circle cx="100" cy="100" r="78"/>
+              </clipPath>
+            </defs>
+
+            <!-- ── GOLD RIM ── -->
+            <circle cx="100" cy="100" r="99" fill="url(#goldRim)" filter="url(#coinShadow)"/>
+
+            <!-- Knurled edge tick marks on the rim -->
+            <g stroke="rgba(255,240,140,0.18)" stroke-width="1.2">
+              <animateTransform attributeName="transform" type="rotate" from="0 100 100" to="360 100 100" dur="80s" repeatCount="indefinite"/>
+              <!-- Generated tick marks around circumference -->
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(0 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(6 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(12 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(18 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(24 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(30 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(36 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(42 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(48 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(54 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(60 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(66 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(72 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(78 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(84 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(90 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(96 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(102 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(108 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(114 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(120 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(126 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(132 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(138 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(144 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(150 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(156 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(162 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(168 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(174 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(180 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(186 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(192 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(198 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(204 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(210 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(216 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(222 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(228 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(234 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(240 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(246 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(252 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(258 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(264 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(270 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(276 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(282 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(288 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(294 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(300 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(306 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(312 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(318 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(324 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(330 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(336 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(342 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(348 100 100)"/>
+              <line x1="100" y1="2"   x2="100" y2="8"  transform="rotate(354 100 100)"/>
+            </g>
+
+            <!-- Inner gold ring border line -->
+            <circle cx="100" cy="100" r="82" fill="none" stroke="#c8960a" stroke-width="1.2" opacity="0.7"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#ffe180" stroke-width="0.6" opacity="0.4"/>
+
+            <!-- ── DARK COIN FACE ── -->
+            <circle cx="100" cy="100" r="79" fill="url(#darkFace)"/>
+
+            <!-- Network/circuit lines on dark face (like original) -->
+            <g stroke="rgba(74,222,128,0.10)" stroke-width="0.7" fill="none">
+              <circle cx="100" cy="100" r="60"/>
+              <circle cx="100" cy="100" r="45"/>
+              <!-- Radial spokes -->
+              <line x1="100" y1="40" x2="100" y2="160"/>
+              <line x1="40"  y1="100" x2="160" y2="100"/>
+              <line x1="57"  y1="57"  x2="143" y2="143"/>
+              <line x1="143" y1="57"  x2="57"  y2="143"/>
+              <!-- Node dots -->
+              <circle cx="100" cy="40"  r="2.5" fill="rgba(74,222,128,0.25)" stroke="none"/>
+              <circle cx="160" cy="100" r="2.5" fill="rgba(74,222,128,0.25)" stroke="none"/>
+              <circle cx="100" cy="160" r="2.5" fill="rgba(74,222,128,0.25)" stroke="none"/>
+              <circle cx="40"  cy="100" r="2.5" fill="rgba(74,222,128,0.25)" stroke="none"/>
+              <circle cx="57"  cy="57"  r="2"   fill="rgba(74,222,128,0.20)" stroke="none"/>
+              <circle cx="143" cy="57"  r="2"   fill="rgba(74,222,128,0.20)" stroke="none"/>
+              <circle cx="57"  cy="143" r="2"   fill="rgba(74,222,128,0.20)" stroke="none"/>
+              <circle cx="143" cy="143" r="2"   fill="rgba(74,222,128,0.20)" stroke="none"/>
+            </g>
+
+            <!-- ── LOGO IMAGE — centered inside the dark face ── -->
+            <defs>
+              <clipPath id="logoClip">
+                <circle cx="100" cy="100" r="76"/>
+              </clipPath>
+            </defs>
+            <image
+              href="/mnt/user-data/uploads/Vura_Stream_Transparent__bAckground_1.png"
+              x="22" y="22"
+              width="156" height="156"
+              clip-path="url(#logoClip)"
+              preserveAspectRatio="xMidYMid meet"
+              style="filter:drop-shadow(0 0 8px rgba(74,222,128,0.6))"
+            />
+
+            <!-- ── SHINE overlay (top-left arc) ── -->
+            <ellipse cx="78" cy="58" rx="28" ry="14"
+                     fill="rgba(255,255,240,0.07)"
+                     transform="rotate(-30 78 58)"
+                     clip-path="url(#faceClip)"/>
+
+            <!-- Animated shine sweep -->
+            <rect x="-200" y="-10" width="80" height="220"
+                  fill="url(#shineGrad)"
+                  transform="rotate(30 100 100)"
+                  clip-path="url(#circleClip)"
+                  opacity="0.7">
+              <animateTransform attributeName="transform" type="translate"
+                from="-250 0" to="450 0" dur="4s"
+                additive="sum" repeatCount="indefinite"/>
+            </rect>
+
+          </svg>
+        </div>
+      </div>
+
+      <div class="rate-badge anim">
+        <div class="rate-item">
+          <span class="rate-val" id="rate-display">$0.004</span>
+          <span class="rate-lbl">VT / Hour</span>
+        </div>
+        <div class="rate-div"></div>
+        <div class="rate-item">
+          <span class="rate-val" id="vt-hr">0.40 VT</span>
+          <span class="rate-lbl">Tokens/Hour</span>
+        </div>
+        <div class="rate-div"></div>
+        <div class="rate-item">
+          <span class="rate-val">$0.01</span>
+          <span class="rate-lbl">1 VT = USD</span>
+        </div>
+      </div>
+
+      <div class="session-card anim">
+        <div class="sess-top">
+          <span class="sess-lbl">⚡ Mining Session</span>
+          <span class="s-pill idle" id="s-pill">IDLE</span>
+        </div>
+        <div class="timer-disp idle" id="timer">01:00:00</div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+        <div class="prog-meta">
+          <span id="prog-text">Start mining to earn VT</span>
+          <span class="earn" id="earn-text">+0.0000 VT</span>
+        </div>
+      </div>
+
+      <div class="act-wrap anim">
+        <button class="act-btn start" id="act-btn" onclick="handleAction()">▶ &nbsp; START MINING</button>
+      </div>
+
+      <div class="stats-row anim">
+        <div class="stat-box"><span class="stat-n" id="st-sess">0</span><span class="stat-l">Sessions</span></div>
+        <div class="stat-box"><span class="stat-n" id="st-total">0.0000</span><span class="stat-l">Total VT</span></div>
+        <div class="stat-box"><span class="stat-n" id="st-usd">$0.00</span><span class="stat-l">USD Value</span></div>
+      </div>
+
+      <div class="profile-nudge anim" id="profile-nudge" onclick="goTab('profile')">
+        <div class="nudge-icon">👤</div>
+        <div class="nudge-text">
+          <div class="nudge-title">Complete Your Profile</div>
+          <div class="nudge-sub">Unlock full features & verify your account</div>
+        </div>
+        <div class="nudge-arrow">›</div>
+      </div>
+    </div>
+
+    <!-- ===== PROFILE SCREEN ===== -->
+    <div class="screen" id="screen-profile">
+      <div class="screen-pad">
+        <div class="screen-title anim"><span>👤</span> MY PROFILE</div>
+
+        <!-- Avatar -->
+        <div class="avatar-section anim">
+          <div class="avatar-ring">
+            <div class="avatar-inner">
+              <img src="/mnt/user-data/uploads/Vura_Stream_Transparent__bAckground_1.png" alt="Avatar" id="av-img">
+            </div>
+            <div class="avatar-edit">✏️</div>
+          </div>
+          <div class="avatar-name" id="av-name">Vura Miner</div>
+          <div class="avatar-id" id="av-id">ID: VT-000000</div>
+        </div>
+
+        <!-- Completion bar -->
+        <div class="complete-bar anim">
+          <div class="complete-hdr">
+            <span class="complete-lbl">Profile Completion</span>
+            <span class="complete-pct" id="comp-pct">0%</span>
+          </div>
+          <div class="complete-track"><div class="complete-fill" id="comp-fill" style="width:0%"></div></div>
+        </div>
+
+        <!-- Form -->
+        <div class="form-section anim">
+          <div class="form-sec-title">Personal Information</div>
+
+          <div class="field-row">
+            <div class="field">
+              <div class="field-label">First Name <span class="req">★</span><span class="chk" id="chk-fname"></span></div>
+              <input class="field-input" id="f-fname" type="text" placeholder="John" oninput="onField('fname',this)">
+            </div>
+            <div class="field">
+              <div class="field-label">Last Name <span class="req">★</span><span class="chk" id="chk-lname"></span></div>
+              <input class="field-input" id="f-lname" type="text" placeholder="Doe" oninput="onField('lname',this)">
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">Phone Number <span class="req">★</span><span class="chk" id="chk-phone"></span></div>
+            <input class="field-input" id="f-phone" type="tel" placeholder="+1 234 567 8900" oninput="onField('phone',this)">
+          </div>
+
+          <div class="field">
+            <div class="field-label">Email Address <span class="req">★</span><span class="chk" id="chk-email"></span></div>
+            <input class="field-input" id="f-email" type="email" placeholder="you@email.com" oninput="onField('email',this)">
+          </div>
+
+          <div class="field">
+            <div class="field-label">Date of Birth <span class="req">★</span><span class="chk" id="chk-dob"></span></div>
+            <input class="field-input" id="f-dob" type="date" oninput="onField('dob',this)" style="color-scheme:dark;">
+          </div>
+
+          <div class="field">
+            <div class="field-label">Location / City <span class="req">★</span><span class="chk" id="chk-location"></span></div>
+            <input class="field-input" id="f-location" type="text" placeholder="New York, USA" oninput="onField('location',this)">
+          </div>
+
+          <div class="field">
+            <div class="field-label">Username<span class="chk" id="chk-username"></span></div>
+            <input class="field-input" id="f-username" type="text" placeholder="@vuraminer" oninput="onField('username',this)">
+          </div>
+        </div>
+
+        <button class="save-btn anim" onclick="saveProfile()">💾 &nbsp; SAVE PROFILE</button>
+      </div>
+    </div>
+
+    <!-- ===== REFERRAL SCREEN ===== -->
+    <div class="screen" id="screen-refer">
+      <div class="screen-pad">
+        <div class="screen-title anim"><span>🤝</span> REFERRALS</div>
+
+        <!-- Hero count -->
+        <div class="ref-hero anim">
+          <div class="ref-hero-title">Total Referrals</div>
+          <div class="ref-hero-num" id="ref-count">0</div>
+          <div class="ref-hero-lbl">people joined with your code</div>
+        </div>
+
+        <!-- Boost progress -->
+        <div class="boost-progress anim" id="boost-progress-card">
+          <div class="bp-hdr">
+            <span class="bp-title" id="bp-title">⚡ Unlock 5% Mining Boost</span>
+            <span class="bp-count" id="bp-count">0 / 20</span>
+          </div>
+          <div class="bp-sub" id="bp-sub">Refer 20 people to unlock a permanent 5% earnings boost on every mining session.</div>
+          <div class="bp-track"><div class="bp-fill" id="bp-fill" style="width:0%"></div></div>
+          <div class="bp-meta">
+            <span>0 referrals</span>
+            <span class="target">🎯 20 for boost</span>
+          </div>
+        </div>
+
+        <!-- Code card -->
+        <div class="ref-code-card anim">
+          <div class="rc-label">Your Referral Code</div>
+          <div class="rc-code-row">
+            <div class="rc-code" id="ref-code">VT-XXXX</div>
+            <button class="rc-copy" onclick="copyCode()">COPY</button>
+          </div>
+          <div class="rc-share-row">
+            <button class="share-btn" onclick="shareLink('whatsapp')">📱 WhatsApp</button>
+            <button class="share-btn" onclick="shareLink('telegram')">✈️ Telegram</button>
+            <button class="share-btn" onclick="shareLink('twitter')">𝕏 Twitter</button>
+            <button class="share-btn" onclick="shareLink('copy')">🔗 Copy Link</button>
+          </div>
+        </div>
+
+        <!-- How it works -->
+        <div class="how-card anim">
+          <div class="how-title">How It Works</div>
+          <div class="how-step">
+            <div class="how-num">1</div>
+            <div class="how-text">
+              <div class="how-head">Share Your Code</div>
+              <div class="how-sub">Send your unique referral code to friends, family, or your community.</div>
+            </div>
+          </div>
+          <div class="how-step">
+            <div class="how-num">2</div>
+            <div class="how-text">
+              <div class="how-head">They Join & Mine</div>
+              <div class="how-sub">When they sign up using your code and complete their first mining session.</div>
+            </div>
+          </div>
+          <div class="how-step">
+            <div class="how-num">3</div>
+            <div class="how-text">
+              <div class="how-head">You Both Earn</div>
+              <div class="how-sub">Your referral count grows. At 20 referrals you unlock a permanent <strong style="color:var(--green)">+5% mining boost</strong>.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Referral list -->
+        <div class="ref-list-title anim">Your Referrals</div>
+        <div class="ref-list anim" id="ref-list">
+          <div class="ref-empty">
+            <span class="emoji">🌐</span>
+            Share your code to start building<br>your Vura community!
+          </div>
+        </div>
+
+        <!-- Demo add btn (for testing) -->
+        <div style="margin-top:16px;">
+          <button class="save-btn" onclick="addDemoReferral()" style="background:linear-gradient(135deg,rgba(74,222,128,0.15),rgba(74,222,128,0.05));color:var(--green);border:1px solid rgba(74,222,128,0.3);box-shadow:none;">
+            + Simulate a Referral (Demo)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STATS SCREEN ===== -->
+    <div class="screen" id="screen-stats">
+      <div class="screen-pad">
+        <div class="screen-title anim"><span>📈</span> STATISTICS</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;" class="anim">
+          <div class="stat-box" style="padding:18px 12px;">
+            <span class="stat-n" style="font-size:18px;" id="xst-sess">0</span>
+            <span class="stat-l">Total Sessions</span>
+          </div>
+          <div class="stat-box" style="padding:18px 12px;">
+            <span class="stat-n" style="font-size:18px;" id="xst-vt">0.0000</span>
+            <span class="stat-l">Total VT Mined</span>
+          </div>
+          <div class="stat-box" style="padding:18px 12px;">
+            <span class="stat-n" style="font-size:18px;" id="xst-usd">$0.00</span>
+            <span class="stat-l">USD Equivalent</span>
+          </div>
+          <div class="stat-box" style="padding:18px 12px;">
+            <span class="stat-n" style="font-size:18px;" id="xst-ref">0</span>
+            <span class="stat-l">Referrals</span>
+          </div>
+        </div>
+        <div class="stat-box anim" style="padding:18px;text-align:left;margin-bottom:12px;">
+          <div style="font-size:9px;letter-spacing:2px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;">Mining Rate</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:13px;color:var(--muted);">Base Rate</span>
+            <span style="font-family:'Orbitron',monospace;font-size:12px;color:var(--green);">$0.004 / hr</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;" id="boost-row">
+            <span style="font-size:13px;color:var(--muted);">Boost (20 refs)</span>
+            <span style="font-family:'Orbitron',monospace;font-size:12px;color:var(--muted);" id="boost-status-txt">LOCKED</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.05);">
+            <span style="font-size:13px;color:var(--text);font-weight:600;">Effective Rate</span>
+            <span style="font-family:'Orbitron',monospace;font-size:13px;color:var(--green);font-weight:700;" id="eff-rate">$0.004 / hr</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-item active" onclick="goTab('mine')" id="nav-mine">
+      <span class="nav-icon">⛏️</span>Mine
+    </div>
+    <div class="nav-item" onclick="goTab('stats')" id="nav-stats">
+      <span class="nav-icon">📈</span>Stats
+    </div>
+    <div class="nav-item" onclick="goTab('profile')" id="nav-profile">
+      <span class="nav-icon">👤</span>Profile
+      <span class="nav-badge" id="profile-badge">!</span>
+    </div>
+    <div class="nav-item" onclick="goTab('refer')" id="nav-refer">
+      <span class="nav-icon">🤝</span>Refer
+    </div>
+  </nav>
+</div>
+
+<!-- BOOST MODAL -->
+<div class="modal-overlay" id="boost-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🎉 BOOST UNLOCKED!</div>
+    <div class="modal-body">
+      Congratulations! You've reached <strong>20 referrals</strong>.<br><br>
+      Your mining rate now has a permanent <strong style="color:var(--green)">+5% boost</strong> applied to every session!<br><br>
+      New rate: <strong style="color:var(--green)">$0.0042 / hr</strong>
+    </div>
+    <button class="modal-btn" onclick="closeModal()">🚀 AWESOME, LET'S MINE!</button>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+// ======= STATE =======
+const VT_PRICE     = 0.01;
+const BASE_RATE_USD = 0.004;
+const BASE_VT_HR   = 0.40;
+const BOOST_PCT    = 0.05;
+const BOOST_AT     = 20;
+const DURATION     = 3600;
+
+let state = {
+  balance: 0, sessions: 0, totalVT: 0,
+  mode: 'idle', elapsed: 0,
+  referrals: [], boostUnlocked: false,
+  profile: { fname:'', lname:'', phone:'', email:'', dob:'', location:'', username:'' },
+  profileComplete: false,
+  refCode: 'VT-' + Math.random().toString(36).substring(2,6).toUpperCase()
+};
+let ticker = null;
+let currentTab = 'mine';
+
+// ======= NAV =======
+function goTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  currentTab = tab;
+  if (tab === 'refer') renderReferrals();
+  if (tab === 'stats') renderStats();
+}
+
+// ======= MINING =======
+function effectiveRate() {
+  return state.boostUnlocked ? BASE_VT_HR * (1 + BOOST_PCT) : BASE_VT_HR;
+}
+function effectiveUSD() {
+  return state.boostUnlocked ? BASE_RATE_USD * (1 + BOOST_PCT) : BASE_RATE_USD;
+}
+
+function handleAction() {
+  if (state.mode === 'idle')   startMining();
+  else if (state.mode === 'mining') stopMining();
+  else claimReward();
+}
+
+function startMining() {
+  state.mode = 'mining'; state.elapsed = 0;
+  document.getElementById('coin').classList.add('mining');
+  setBtn('stop','⏹  STOP SESSION');
+  setPill('active','MINING');
+  ticker = setInterval(() => {
+    state.elapsed++;
+    refreshMine();
+    if (state.elapsed >= DURATION) { clearInterval(ticker); sessionDone(); }
+  }, 1000);
+  toast('⛏ MINING STARTED');
+  refreshMine();
+}
+
+function stopMining() {
+  clearInterval(ticker);
+  state.mode = 'idle'; state.elapsed = 0;
+  document.getElementById('coin').classList.remove('mining');
+  setBtn('start','▶  START MINING');
+  setPill('idle','IDLE');
+  toast('SESSION STOPPED');
+  refreshMine();
+}
+
+function sessionDone() {
+  state.mode = 'done';
+  document.getElementById('coin').classList.remove('mining');
+  const vt = effectiveRate().toFixed(2);
+  setBtn('claim','💰  CLAIM ' + vt + ' VT');
+  setPill('done','COMPLETE!');
+  toast('🎉 SESSION COMPLETE — CLAIM NOW!');
+  for (let i=0;i<10;i++) setTimeout(burstParticle, i*70);
+  refreshMine();
+}
+
+function claimReward() {
+  const earned = effectiveRate();
+  state.balance  += earned;
+  state.totalVT  += earned;
+  state.sessions += 1;
+  state.mode = 'idle'; state.elapsed = 0;
+  setBtn('start','▶  START MINING');
+  setPill('idle','IDLE');
+  refreshBalanceDisplay();
+  toast('✅ +' + earned.toFixed(2) + ' VT CLAIMED!');
+  for (let i=0;i<14;i++) setTimeout(burstParticle, i*55);
+  refreshMine();
+  updateStatBoxes();
+}
+
+function refreshMine() {
+  const pct = Math.min((state.elapsed / DURATION) * 100, 100);
+  const vtNow = (pct / 100) * effectiveRate();
+  const rem = Math.max(DURATION - state.elapsed, 0);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('earn-text').textContent = '+' + vtNow.toFixed(4) + ' VT';
+  const timerEl = document.getElementById('timer');
+  if (state.mode === 'idle') {
+    timerEl.textContent = '01:00:00'; timerEl.className = 'timer-disp idle';
+    document.getElementById('prog-text').textContent = 'Start mining to earn VT';
+  } else if (state.mode === 'mining') {
+    timerEl.textContent = fmt(rem); timerEl.className = 'timer-disp active';
+    document.getElementById('prog-text').textContent = Math.floor(rem/60)+'m '+rem%60+'s remaining';
+  } else {
+    timerEl.textContent = '00:00:00'; timerEl.className = 'timer-disp done';
+    document.getElementById('prog-text').textContent = 'Claim your reward now!';
+  }
+  // Rate display
+  document.getElementById('rate-display').textContent = '$' + effectiveUSD().toFixed(4);
+  document.getElementById('vt-hr').textContent = effectiveRate().toFixed(2) + ' VT';
+}
+
+function refreshBalanceDisplay() {
+  document.getElementById('bal-num').textContent = state.balance.toFixed(4);
+  document.getElementById('usd-val').textContent = '$' + (state.balance * VT_PRICE).toFixed(4);
+}
+
+function setBtn(cls, label) {
+  const b = document.getElementById('act-btn');
+  b.className = 'act-btn ' + cls; b.textContent = label;
+}
+function setPill(cls, label) {
+  const p = document.getElementById('s-pill');
+  p.className = 's-pill ' + cls; p.textContent = label;
+}
+function fmt(s) {
+  return [Math.floor(s/3600),Math.floor((s%3600)/60),s%60].map(x=>String(x).padStart(2,'0')).join(':');
+}
+
+function updateStatBoxes() {
+  document.getElementById('st-sess').textContent = state.sessions;
+  document.getElementById('st-total').textContent = state.totalVT.toFixed(4);
+  document.getElementById('st-usd').textContent = '$' + (state.totalVT * VT_PRICE).toFixed(4);
+}
+
+// ======= COIN TAP =======
+function handleCoinTap(e) {
+  if (state.mode !== 'mining') { toast('START MINING FIRST'); return; }
+  spawnP(e.clientX, e.clientY, '+VT', 'gold');
+  const coin = document.getElementById('coin');
+  const rect = coin.getBoundingClientRect();
+  const rip = document.createElement('div');
+  rip.style.cssText = `position:absolute;border-radius:50%;border:2px solid var(--green);width:10px;height:10px;left:${e.clientX-rect.left-5}px;top:${e.clientY-rect.top-5}px;animation:ptcl 0.7s ease-out forwards;opacity:0.8;pointer-events:none;`;
+  coin.appendChild(rip); setTimeout(()=>rip.remove(), 700);
+}
+function spawnP(x,y,label,cls) {
+  const p = document.createElement('div');
+  p.className='particle '+cls; p.textContent=label;
+  p.style.left=(x-16+Math.random()*32)+'px'; p.style.top=(y-10)+'px';
+  document.body.appendChild(p); setTimeout(()=>p.remove(),1100);
+}
+function burstParticle() {
+  const coin = document.getElementById('coin');
+  const rect = coin.getBoundingClientRect();
+  const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+  const labels=['+VT','⛏','$','▲','+0.40'];
+  spawnP(cx+(Math.random()-.5)*80, cy+(Math.random()-.5)*80, labels[Math.floor(Math.random()*labels.length)], Math.random()>.5?'gold':'green');
+}
+
+// ======= PROFILE =======
+const FIELDS = ['fname','lname','phone','email','dob','location'];
+
+function onField(key, el) {
+  state.profile[key] = el.value.trim();
+  el.classList.toggle('filled', el.value.trim().length > 0);
+  document.getElementById('chk-' + key).textContent = el.value.trim() ? '✓' : '';
+  updateCompletion();
+  if (key === 'fname' || key === 'lname') {
+    const name = (state.profile.fname + ' ' + state.profile.lname).trim() || 'Vura Miner';
+    document.getElementById('av-name').textContent = name;
+  }
+  if (key === 'username') {
+    document.getElementById('chk-username').textContent = el.value.trim() ? '✓' : '';
+  }
+}
+
+function updateCompletion() {
+  const filled = FIELDS.filter(f => state.profile[f].length > 0).length;
+  const pct = Math.round((filled / FIELDS.length) * 100);
+  document.getElementById('comp-pct').textContent = pct + '%';
+  document.getElementById('comp-fill').style.width = pct + '%';
+}
+
+function saveProfile() {
+  const filled = FIELDS.filter(f => state.profile[f].length > 0).length;
+  if (filled < FIELDS.length) {
+    toast('⚠ FILL ALL REQUIRED FIELDS'); return;
+  }
+  state.profileComplete = true;
+  document.getElementById('profile-nudge').classList.add('hidden');
+  document.getElementById('profile-badge').style.display = 'none';
+  document.getElementById('av-id').textContent = 'ID: VT-' + Math.random().toString(36).substring(2,8).toUpperCase();
+  toast('✅ PROFILE SAVED!'); toastGreen();
+  setTimeout(() => goTab('mine'), 1200);
+}
+
+// ======= REFERRAL =======
+document.getElementById('ref-code').textContent = state.refCode;
+
+const DEMO_NAMES = ['Alex M.','Priya K.','Jordan B.','Sam T.','Riley C.','Morgan L.','Casey W.','Dana R.','Quinn F.','Taylor S.','Jesse H.','Avery N.','Blake O.','Cameron P.','Drew Q.','Elliot R.','Finley S.','Gray T.','Harper U.','Indie V.','Jake W.','Kendall X.'];
+const DEMO_DATES = ['May 1','May 3','May 5','May 7','May 8','May 9','May 10'];
+
+function addDemoReferral() {
+  const name = DEMO_NAMES[state.referrals.length % DEMO_NAMES.length];
+  const date = DEMO_DATES[Math.floor(Math.random()*DEMO_DATES.length)] + ', 2026';
+  state.referrals.push({ name, date, earn: '+0.02 VT' });
+  renderReferrals();
+  updateBoostProgress();
+  toast('🎉 NEW REFERRAL — ' + name.split(' ')[0].toUpperCase() + ' JOINED!');
+  updateStatBoxes();
+  if (state.referrals.length === BOOST_AT && !state.boostUnlocked) unlockBoost();
+}
+
+function unlockBoost() {
+  state.boostUnlocked = true;
+  document.getElementById('boost-banner').classList.remove('hidden');
+  document.getElementById('boost-modal').classList.add('open');
+  refreshMine();
+  renderStats();
+}
+
+function closeModal() {
+  document.getElementById('boost-modal').classList.remove('open');
+}
+
+function updateBoostProgress() {
+  const refs = state.referrals.length;
+  const pct = Math.min((refs / BOOST_AT) * 100, 100);
+  document.getElementById('bp-fill').style.width = pct + '%';
+  document.getElementById('bp-count').textContent = refs + ' / ' + BOOST_AT;
+  const card = document.getElementById('boost-progress-card');
+  if (state.boostUnlocked) {
+    card.classList.add('boost-active');
+    document.getElementById('bp-title').textContent = '⚡ 5% BOOST ACTIVE!';
+    document.getElementById('bp-sub').textContent = 'You\'ve unlocked the Elite Miner boost. Enjoy +5% on every session permanently!';
+  }
+  document.getElementById('ref-count').textContent = refs;
+  document.getElementById('xst-ref').textContent = refs;
+}
+
+function renderReferrals() {
+  updateBoostProgress();
+  const list = document.getElementById('ref-list');
+  if (state.referrals.length === 0) {
+    list.innerHTML = '<div class="ref-empty"><span class="emoji">🌐</span>Share your code to start building<br>your Vura community!</div>';
+    return;
+  }
+  list.innerHTML = [...state.referrals].reverse().map((r,i) => {
+    const initials = r.name.split(' ').map(x=>x[0]).join('').substring(0,2);
+    return `<div class="ref-item">
+      <div class="ref-avatar">${initials}</div>
+      <div class="ref-info">
+        <div class="ref-name">${r.name}</div>
+        <div class="ref-date">Joined ${r.date}</div>
+      </div>
+      <div class="ref-earn">${r.earn}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderStats() {
+  document.getElementById('xst-sess').textContent = state.sessions;
+  document.getElementById('xst-vt').textContent   = state.totalVT.toFixed(4);
+  document.getElementById('xst-usd').textContent  = '$' + (state.totalVT * VT_PRICE).toFixed(4);
+  document.getElementById('xst-ref').textContent  = state.referrals.length;
+  document.getElementById('boost-status-txt').textContent = state.boostUnlocked ? '+5% ACTIVE' : 'LOCKED';
+  document.getElementById('boost-status-txt').style.color = state.boostUnlocked ? '#4ade80' : 'var(--muted)';
+  document.getElementById('eff-rate').textContent = '$' + effectiveUSD().toFixed(4) + ' / hr';
+}
+
+function copyCode() {
+  navigator.clipboard.writeText(state.refCode).catch(()=>{});
+  toast('CODE COPIED!');
+}
+
+function shareLink(platform) {
+  const msg = `Join me on VURA TOKEN! Use my code ${state.refCode} to start mining. 🪙`;
+  toast('LINK SHARED!');
+}
+
+// ======= TOAST =======
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.remove('green-toast');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+function toastGreen() {
+  document.getElementById('toast').classList.add('green-toast');
+}
+
+// ======= INIT =======
+refreshMine();
+</script>
+</body>
+</html>
